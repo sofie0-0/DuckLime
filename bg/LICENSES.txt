@@ -1,0 +1,11 @@
+자동 배경 제거에 쓰는 파일 (모두 브라우저 안에서만 실행, 사진은 밖으로 보내지 않음)
+
+u2netp.onnx
+  - 모델: U²-Net (작은 버전 U²-Netp), Qin et al. 2020, https://github.com/xuebinqin/U-2-Net
+  - 라이선스: Apache License 2.0 (상업 이용 가능, 저작권·라이선스 고지 유지)
+  - ONNX 변환본 출처: https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+  - sha256 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+
+ort.wasm.min.js, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm
+  - onnxruntime-web 1.31.1 (Microsoft), https://github.com/microsoft/onnxruntime
+  - 라이선스: MIT License

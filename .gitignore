@@ -1,0 +1,21 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+*.zip
+*.tmp
+.vscode/
+.obsidian/
+node_modules/
+
+# 로컬 전용 (깃허브에 올리지 않음)
+fonts-src/
+private/
+.claude/
+
+# MVP에 쓰지 않는 작업 파일 (로컬에만 보관)
+archive/
+design/
+docs/
+tools/
+CLAUDE.md
+skills-lock.json
