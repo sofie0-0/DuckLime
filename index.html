@@ -1190,7 +1190,7 @@ mkDone(s){bar(s,'미리보기');const b=el('<div class="body"><canvas class="pla
 const draw=()=>{const g=$('canvas',b).getContext('2d');g.clearRect(0,0,260,320);const r=MK.result();if(r){const k=Math.min(240/r.width,300/r.height,1.2);g.drawImage(r,(260-r.width*k)/2,(320-r.height*k)/2,r.width*k,r.height*k)}const f=$('.fr',b);f.textContent='';MK.names().forEach((n,i)=>{const x=el(`<button class="${MK.frame===i?'on':''}">${n}</button>`);x.onclick=()=>{MK.frame=i;draw()};f.append(x)})};draw();
 $('.btn',b).onclick=()=>{const r=MK.result();if(!r)return toast('남은 부분이 없어요');const u=ensure(me());const k=Math.min(1,260/r.height),c=document.createElement('canvas');c.width=r.width*k;c.height=r.height*k;c.getContext('2d').drawImage(r,0,0,c.width,c.height);
 u.goods=u.goods||[];const g={id:'c'+Date.now(),src:c.toDataURL('image/png'),t:MK.type,public:$('input',b).checked},w=GW[MK.type]||22;u.goods.push(g);
-if(!save()){u.goods.pop();return}stack=stack.filter(x=>!x.n.startsWith('mk'));const z=stack[stack.length-1];if(z.n==='shelf'||z.n==='room'){z.deco=true;z.dt='goods';z.gv=MK.type;z.sel=null;if(!z.start)z.start={room:structuredClone(u.room)}}render();toast('만들었어요! 위로 끌어서 방에 놓아요')}}
+if(!save()){u.goods.pop();return}stack=stack.filter(x=>!x.n.startsWith('mk'));const z=stack[stack.length-1];if(z.n==='shelf'||z.n==='room'){z.deco=true;z.dt='goods';z.gv=MK.type;z.sel=null;z.dropG=g.id;if(!z.start)z.start={room:structuredClone(u.room)}}const dz=!!z.dropG;render();toast(dz?'만들었어요! 방에 놓았으니 끌어서 옮겨요':'만들었어요! 누르면 방에 바로 놓여요')}}
 };
 function enter(b,fn){b.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();fn()}})}
 function freeNick(n){let x=n,k=2;while(Object.values(db.users).some(u=>u.nick===x))x=n+k++;return x}
@@ -1290,24 +1290,19 @@ const T=[['goods','gift','굿즈'],['color','palette','색'],['light','bulb','�
 const pn=el(`<div class="dpan"><div class="dtabs">${T.map(([k,i,n])=>`<button class="dt dt-${k}${c.dt===k?' on':''}" data-k="${k}"><span class="dti">${ic(i)}</span><small>${n}</small></button>`).join('')}</div><div class="dbody"></div></div>`);s.append(pn);
 $$('.dt',pn).forEach(b=>b.onclick=()=>{c.dt=b.dataset.k;render()});const B=$('.dbody',pn);
 const add=it=>{if(ITEMS[it.k]&&ITEMS[it.k].rug){r.items.unshift(it);c.sel=0}else{r.items.push(it);c.sel=r.items.length-1}save();render()};
-const hint=()=>toast('위로 끌어서 방에 놓아요');const tapOk=t=>Date.now()-(t._drag||0)>400;
-const dragNew=(t,w,art,mk)=>{let st=null,gh=null;t.style.touchAction='pan-x';
-t.addEventListener('pointerdown',e=>{if(e.target.closest('.gdel'))return;st={x:e.clientX,y:e.clientY,id:e.pointerId,m:e.pointerType==='mouse'}});
-t.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
-if(!gh){if(!(dy<-8&&Math.abs(dy)>Math.abs(dx))&&!(st.m&&Math.hypot(dx,dy)>8))return;try{t.setPointerCapture(st.id)}catch(_){}const rw=rm.getBoundingClientRect().width;gh=el(`<div class="dghost"${w?` style="width:${rw*w/100}px"`:''}>${typeof art==='function'?art(rw):art}</div>`);document.body.append(gh);t.classList.add('dragging')}
-e.preventDefault();gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';gh.classList.toggle('ok',e.clientY<pn.getBoundingClientRect().top-4)});
-const end=e=>{if(!st)return;const g=gh;st=null;gh=null;t.classList.remove('dragging');if(!g)return;t._drag=Date.now();const gr=g.getBoundingClientRect();g.remove();
-if(e.type==='pointercancel'||e.clientY>=pn.getBoundingClientRect().top-4)return;const it=mk();if(!it)return;const rr=rm.getBoundingClientRect();
-it.x=Math.round((e.clientX-gr.width/2-rr.left)/rr.width*1000)/10;it.y=Math.round((e.clientY-gr.height/2-rr.top)/rr.height*1000)/10;add(it)};
-t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end)};
+const mid=it=>{const rr=rm.getBoundingClientRect(),vr=R.getBoundingClientRect(),pt=pn.getBoundingClientRect().top,l=Math.max(rr.left,vr.left,0),rt=Math.min(rr.right,vr.right,innerWidth),tp=Math.max(rr.top,vr.top,0),bt=Math.min(rr.bottom,vr.bottom,pt);
+const cx=rt>l?(l+rt)/2:rr.left+rr.width/2,cy=bt>tp?(tp+bt)/2:rr.top+rr.height/2,d=ITEMS[it.k],w=it.w||30,hp=d&&d.ar?w*d.ar/RAR:w*rr.width/rr.height*(it.k==='text'?.35:1);
+it.x=Math.round(Math.max(0,Math.min(100-w,(cx-rr.left)/rr.width*100-w/2))*10)/10;it.y=Math.round(Math.max(0,Math.min(95,(cy-rr.top)/rr.height*100-hp/2))*10)/10;return it};
+const drop=it=>{if(!it)return;add(mid(it));toast('방에 놓았어요! 끌어서 위치를 옮겨요')};
+if(c.dropG){const id=c.dropG,gd=(u.goods||[]).find(x=>x.id===id);c.dropG=null;if(gd&&!r.items.some(it=>it.k==='photo'&&it.g===id))requestAnimationFrame(()=>requestAnimationFrame(()=>add(mid({k:'photo',g:id,x:0,y:0,w:GW[gd.t]||22,f:0}))))}
 if(c.dt==='goods'){const gt=el(`<div class="gtypes">${[...Object.entries(GT),['base',['spark','기본']]].map(([k,[i,n]])=>`<button class="gty${c.gv===k?' on':''}" data-k="${k}" aria-pressed="${c.gv===k}"><i>${ic(i)}</i><span>${n}</span></button>`).join('')}</div>`);B.append(gt);
 $$('.gty',gt).forEach(b=>b.onclick=()=>{c.gv=b.dataset.k;render()});
 const tr=el('<div class="gtray"></div>');B.append(tr);
-if(c.gv==='base')Object.keys(ITEMS).filter(k=>!ITEMS[k].old).forEach(k=>{const at=r.items.findIndex(it=>it.k===k),t=el(`<button class="gtile${at>=0?' on':''}" aria-label="${esc(ITEMS[k].n)}">${itemArt(k)}${at>=0?'<em class="gck">✓</em>':''}</button>`);t.onclick=()=>{if(!tapOk(t))return;if(at>=0){c.sel=at;render()}else hint()};dragNew(t,ITEMS[k].w,`<div class="ra">${itemArt(k)}</div>`,()=>place(k));tr.append(t)});
+if(c.gv==='base')Object.keys(ITEMS).filter(k=>!ITEMS[k].old).forEach(k=>{const at=r.items.findIndex(it=>it.k===k),t=el(`<button class="gtile${at>=0?' on':''}" aria-label="${esc(ITEMS[k].n)}">${itemArt(k)}${at>=0?'<em class="gck">✓</em>':''}</button>`);t.onclick=()=>{if(at>=0){c.sel=at;render()}else drop(place(k))};tr.append(t)});
 else{FRT(c.gv).forEach((f,fi)=>{const mkb=el(`<button class="gtile gadd gfr" aria-label="${esc(f.n)} ${GT[c.gv][1]} 만들기">${f.html}<small class="gfn">${esc(f.n)}</small><em class="gpl">+</em></button>`);mkb.onclick=()=>{MK.start(c.gv);MK.frame=fi;MK.zone=null;go('mkPhoto')};tr.append(mkb)});
 if((u.goods||[]).some(g=>(GT[g.t]?g.t:'free')===c.gv))tr.append(el('<i class="gsep" aria-hidden="true"></i>'));
 (u.goods||[]).filter(g=>(GT[g.t]?g.t:'free')===c.gv).slice().reverse().forEach(g=>{const at=r.items.findIndex(it=>it.k==='photo'&&it.g===g.id),t=el(`<div class="gtile${at>=0?' on':''}"><img src="${esc(g.src)}" alt="내 굿즈"><button class="gdel" aria-label="굿즈 지우기">✕</button>${at>=0?'<em class="gck">✓</em>':''}</div>`);
-t.onclick=e=>{if(e.target.closest('.gdel')||!tapOk(t))return;if(at>=0){c.sel=at;render()}else hint()};{const pi=at>=0?r.items[at]:null,w=pi?pi.w:(GW[g.t]||22);dragNew(t,w,`<img src="${esc(g.src)}" alt="">`,()=>{const j=r.items.findIndex(it=>it.k==='photo'&&it.g===g.id);const o=j>=0?r.items.splice(j,1)[0]:null;return{k:'photo',g:g.id,x:0,y:0,w,f:o?o.f:0}})}
+t.onclick=e=>{if(e.target.closest('.gdel'))return;if(at>=0){c.sel=at;render()}else drop({k:'photo',g:g.id,x:0,y:0,w:GW[g.t]||22,f:0})};
 $('.gdel',t).onclick=()=>ask('이 굿즈를 지울까요? 방에서도 사라져요','지우기',()=>{u.goods=u.goods.filter(x=>x!==g);r.items=r.items.filter(it=>!(it.k==='photo'&&it.g===g.id));c.sel=null;save();render()});tr.append(t)})}
 B.append(el(`<p class="dnote">허락받지 않은 다른 사람 사진은 쓰지 마세요. 내 굿즈는 기본으로 나만 보여요.</p>`))}
 if(c.dt==='color'){const C=[['floor','floor','바닥','floor',FLOORS],['wall','wall','벽지','wall',WALLS],['mold','mold','몰딩','molding',MOLDS]];
@@ -1317,8 +1312,8 @@ Object.keys(TB).forEach(k=>{const b=el(`<button class="${cur===k?'on':''}" style
 if(c.dt==='light'){const tr=el('<div class="gtray lwrap"></div>');B.append(tr);
 
 Object.entries(LIGHTS).filter(([k])=>k==='spot').forEach(([k,L])=>{const n=r.items.filter(it=>it.k==='light'&&it.v===k).length,t=el(`<button class="gtile lt-${k}" style="--lc:${L.c}" aria-label="${L.n} 놓기"><span class="lth">${L.svg}</span><small class="gl">${L.n}</small>${n?`<em class="gck">${n}</em>`:''}</button>`);
-t.onclick=()=>{if(tapOk(t))hint()};dragNew(t,L.w,`<span class="lth" style="--lc:${L.c}">${L.svg}</span>`,()=>({k:'light',v:k,on:true,x:0,y:0,w:L.w,f:0}));tr.append(t)});
-B.append(el('<p class="dnote">전구를 위로 끌어 올릴 때마다 하나씩 놓여요. 저장한 뒤 방에서 전구를 누르면 켜고 꺼요.</p>'))}
+t.onclick=()=>drop({k:'light',v:k,on:true,x:0,y:0,w:L.w,f:0});tr.append(t)});
+B.append(el('<p class="dnote">전구를 누를 때마다 방에 하나씩 생겨요. 끌어서 위치를 옮겨요. 저장한 뒤 방에서 전구를 누르면 켜고 꺼요.</p>'))}
 if(c.dt==='text'){const st=r.items[c.sel],ed=st&&st.k==='text'?st:null,X=ed?{f:+ed.f||0,c:+ed.c||0,b:+ed.b||0}:c.tx;
 const w=el(`<div class="tbox"><div class="tin"><input type="text" maxlength="15" placeholder="방에 붙일 문구 (15자)" value="${ed?esc(ed.t):''}"><button class="chip lime tput">${ed?'바꾸기':'놓기'}</button></div>
 <div class="trow"><span>글꼴</span>${TXN.map((n,i)=>`<button class="tch${X.f===i?' on':''}" data-f="${i}" style="font-family:${TXF[i]}${i===2?';font-weight:800!important':''}">${n}</button>`).join('')}</div>
@@ -1327,8 +1322,8 @@ const w=el(`<div class="tbox"><div class="tin"><input type="text" maxlength="15"
 <p class="dnote">다른 사람에게도 보여요. 욕설·전화번호·링크는 쓸 수 없어요.</p><div class="err"></div></div>`);B.append(w);
 const setX=(k,v)=>{c.tx[k]=v;if(ed)ed[k]=v;if(k==='b'&&(v===1||v===3)&&X.c===0){c.tx.c=1;if(ed)ed.c=1}save();render()};
 $$('[data-f]',w).forEach(b=>b.onclick=()=>setX('f',+b.dataset.f));$$('[data-c]',w).forEach(b=>b.onclick=()=>setX('c',+b.dataset.c));$$('[data-b]',w).forEach(b=>b.onclick=()=>setX('b',+b.dataset.b));
-const put=()=>{const t=$('input',w).value.trim(),E=$('.err',w);if(!t)return E.textContent='문구를 먼저 써 주세요';const bad=badText(t);if(bad)return E.textContent=bad;if(ed){ed.t=t;save();render()}else add({k:'text',t,x:22,y:24,s:7,f:c.tx.f,c:c.tx.c,b:c.tx.b})};
-const tp=$('.tput',w);tp.onclick=()=>{if(tapOk(tp))put()};enter(w,put);if(!ed)dragNew(tp,0,rw=>{const t=$('input',w).value.trim()||'문구';return `<div class="rtx b${c.tx.b}${c.tx.f===2?' w8':''}" style="font-size:${rw*.07}px;color:${TXC[c.tx.c]};font-family:${TXF[c.tx.f]}">${esc(t)}</div>`},()=>{const t=$('input',w).value.trim(),E=$('.err',w);if(!t){E.textContent='문구를 먼저 써 주세요';return null}const bad=badText(t);if(bad){E.textContent=bad;return null}return{k:'text',t,x:0,y:0,s:7,f:c.tx.f,c:c.tx.c,b:c.tx.b}})}}
+const put=()=>{const t=$('input',w).value.trim(),E=$('.err',w);if(!t)return E.textContent='문구를 먼저 써 주세요';const bad=badText(t);if(bad)return E.textContent=bad;if(ed){ed.t=t;save();render()}else drop({k:'text',t,x:0,y:0,s:7,f:c.tx.f,c:c.tx.c,b:c.tx.b})};
+$('.tput',w).onclick=put;enter(w,put)}}
 SCREENS.deco=function(s,c){const u=ensure(me());if(!u)return reset();const r=c.draft;if(!r.items)Object.assign(r,structuredClone(u.room));s.classList.add('deco3');
 bar(s,'꾸미기',limeChip(u)+'<button class="chip lime sv">저장</button>');
 const st=el('<div class="dstage"></div>');s.append(st);const R=roomEl(u,r,'scroll');st.append(R);
@@ -1408,7 +1403,7 @@ function plan(x){const {c,u,deco}=x,r=u.room,sn=u.tutSnap?u.tutSnap.room:{};
   if(!deco)return P(footA,'첫 포카 놓아봐!','점선 자리에 포카를 놓을 수 있어. 먼저 꾸미기를 눌러 봐.',{slots:1,soft:1});
   if(c.dt!=='goods')return P('.dt-goods','굿즈 탭을 눌러 봐','',{slots:1});
   if(c.gv!=='card')return P('.gty[data-k="card"]','포토카드를 골라 봐','',{slots:1});
-  return P('.gtile.tutpc','예시 포카를 위로 끌어 올려 봐','점선 자리 아무 데나 놓으면 돼. 진짜 내 사진은 옆의 프레임을 눌러 만들 수 있어.',{slots:1,nodim:1,glow:'.gadd'})}
+  return P('.gtile.tutpc','예시 포카를 눌러 봐','방에 바로 생기면 끌어서 점선 자리로 옮겨 봐. 진짜 내 사진은 옆의 프레임을 눌러 만들 수 있어.',{slots:1,nodim:1,glow:'.gadd'})}
  if(step===2){if(['wall','floor','molding'].some(k=>(r[k]||'')!==(sn[k]||'')))return{done:3};
   if(!deco)return P(footA,'이번엔 방 색을 바꿔 보자','꾸미기를 다시 눌러 봐.');
   if(c.dt!=='color')return P('.dt-color','이번엔 방 색을 바꿔 보자','색 탭을 눌러 봐.');
@@ -1416,7 +1411,7 @@ function plan(x){const {c,u,deco}=x,r=u.room,sn=u.tutSnap?u.tutSnap.room:{};
  if(step===3){const placed=lights(r)>lights(sn||{items:[]});
   if(!placed){if(!deco)return P(footA,'조명도 달아 보자','꾸미기를 다시 눌러 봐.');
    if(c.dt!=='light')return P('.dt-light','조명도 달아 보자','조명 탭을 눌러 봐.');
-   return P('.lt-spot','전구를 위로 끌어 올려 봐','방 안 원하는 곳에 놓으면 돼.',{nodim:1})}
+   return P('.lt-spot','전구를 눌러 봐','방에 생기면 끌어서 원하는 곳으로 옮기면 돼.',{nodim:1})}
   if(lightIdx<0){lightIdx=r.items.map(it=>it.k).lastIndexOf('light');r.items[lightIdx].on=false;save()}
   const L=r.items[lightIdx];if(!L||L.k!=='light'){lightIdx=-1;return P(null,'','')}
   if(L.on!==false&&!deco)return{done:4};
