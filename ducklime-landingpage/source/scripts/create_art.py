@@ -11,20 +11,7 @@ def sprite(name,paint,size=(48,48)):
     def poly(points,c,outline=None):d.polygon(points,fill=c,outline=outline)
     paint(rect,poly,d)
     save(im,name,4)
-def duck(r,p,d):
-    # block silhouette outline, body, cheek and beak
-    p([(8,20),(8,13),(12,13),(12,7),(17,7),(17,4),(29,4),(29,7),(34,7),(34,12),(37,12),(37,25),(40,25),(40,36),(36,36),(36,40),(13,40),(13,36),(7,36),(7,31),(4,31),(4,25),(8,25)],INK)
-    p([(11,20),(11,14),(15,14),(15,9),(19,9),(19,7),(27,7),(27,10),(31,10),(31,14),(34,14),(34,25),(37,28),(37,34),(33,37),(15,37),(15,33),(10,33),(10,29),(7,29),(7,26),(12,26)],'#fffdf1')
-    r(12,28,4,5,'#d8c5ff');r(15,33,14,4,'#e9ddff');r(20,16,3,4,INK);r(29,16,3,4,INK)
-    r(23,20,8,5,'#e79b3e');r(23,19,8,3,'#ffc45b');r(14,21,5,3,'#f6b9c9')
-    r(15,39,7,4,'#f3a748');r(28,39,7,4,'#f3a748')
-    # lightstick
-    r(36,22,4,16,INK);r(37,23,2,14,'#a78bfa')
-    p([(32,14),(32,9),(35,9),(35,6),(41,6),(41,9),(44,9),(44,16),(41,16),(41,19),(35,19),(35,16),(32,16)],INK)
-    p([(34,10),(36,8),(40,8),(42,10),(42,15),(40,17),(36,17),(34,15)],'#c7f94b')
-    r(35,10,2,2,'#fff');r(38,15,3,2,'#85b62d')
-    r(39,28,4,4,'#fffdf1')
-sprite('duck',duck)
+# duck.png is a supplied character image, not generated here
 def lime(r,p,d):
     p([(9,17),(13,17),(13,11),(19,11),(19,7),(33,7),(33,10),(39,10),(39,16),(43,16),(43,31),(39,31),(39,37),(33,37),(33,41),(18,41),(18,37),(12,37),(12,31),(8,31),(8,19)],INK)
     p([(12,18),(16,18),(16,13),(21,13),(21,10),(32,10),(32,13),(37,13),(37,18),(40,18),(40,30),(36,30),(36,35),(31,35),(31,38),(20,38),(20,35),(15,35),(15,30),(11,30)],'#a5d83f')
@@ -138,9 +125,6 @@ def make_room(name,wall1,wall2,bed,rug):
     # bedside little table and duck light
     box(5,43,27,27,0,24,'#fff0f5','#c8afe5','#ab91d0')
     box(12,51,13,13,24,3,'#d6c1f2','#ab97da','#9c82be')
-    box(14,53,10,10,27,9,'#fffdf4','#f1e7f5','#d9c1ed')
-    box(17,54,6,6,36,6,'#fffdf4','#f9f0ee','#dbc7ec')
-    box(18,59,6,3,33,3,'#ffc566','#e7a44c','#bf8736')
     # bed on left (long direction y)
     box(9,85,58,70,0,12,'#f7effa','#c3a8e1','#a790ce')
     box(9,84,58,60,12,9,'#fff7f5','#f0dffa','#c9acd8')
@@ -186,7 +170,11 @@ def make_room(name,wall1,wall2,bed,rug):
     # clock detail and small sparkle pixels around room
     for x,y in [(47,38),(395,72),(30,220),(396,218),(222,14)]:
        d.rectangle((x-1,y-6,x+1,y+6),fill='#fff5ef');d.rectangle((x-6,y-1,x+6,y+1),fill='#fff5ef')
-    save(im,name,2)
+    # duck light: the duck character standing on the bedside base
+    im=im.resize((880,680),Image.Resampling.NEAREST)
+    lamp=Image.open(out/'duck.png').convert('RGBA').resize((60,60),Image.Resampling.LANCZOS)
+    im.alpha_composite(lamp,(334,231))
+    save(im,name,1)
 make_room('room-lavender','#d8c5ff','#e9ddff','#bd9ce9','#b8a0e9')
 make_room('room-lime','#d9edbd','#edf7d9','#c6e68b','#adc876')
 make_room('room-pink','#f1c8e2','#f9dfed','#edb4d2','#e1accb')

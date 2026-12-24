@@ -6,7 +6,9 @@
 
 | 고치고 싶은 것 | 파일 |
 | --- | --- |
-| 문구, 버튼, 화면 구성 (세 페이지 모두) | `source/src/main.jsx` |
+| 문구, 버튼, 화면 구성 (첫 화면을 뺀 세 페이지 모두) | `source/src/main.jsx` |
+| 첫 화면의 글자, 로고, 버튼 문구 | `source/src/hero-stage.jsx` |
+| 첫 화면의 위치와 크기 (PC·휴대폰 따로) | `source/src/hero-layout.js` |
 | 색상, 크기, 여백, 글꼴 | `source/src/style.css` |
 | 픽셀아트 이미지 | `source/public/art/` |
 | 브라우저 탭 제목, 검색 설명 | `source/index.html`(메인), `source/team.html`(팀 소개), `source/business.html`(비즈니스) |
